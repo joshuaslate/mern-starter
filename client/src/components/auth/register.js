@@ -18,20 +18,34 @@ const renderField = field => (
 function validate(formProps) {
   const errors = {};
 
-  if (!formProps.firstName) {
+  const firstName = typeof formProps.firstName === 'string' ? formProps.firstName.trim() : '';
+  const lastName = typeof formProps.lastName === 'string' ? formProps.lastName.trim() : '';
+  const email = typeof formProps.email === 'string' ? formProps.email.trim() : '';
+  const password = typeof formProps.password === 'string' ? formProps.password : '';
+
+  if (!firstName) {
     errors.firstName = 'Please enter a first name';
+  } else if (firstName.length > 50) {
+    errors.firstName = 'First name must be 50 characters or fewer';
   }
 
-  if (!formProps.lastName) {
+  if (!lastName) {
     errors.lastName = 'Please enter a last name';
+  } else if (lastName.length > 50) {
+    errors.lastName = 'Last name must be 50 characters or fewer';
   }
 
-  if (!formProps.email) {
+  if (!email) {
     errors.email = 'Please enter an email';
+  } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    errors.email = 'Please enter a valid email address';
   }
 
-  if (!formProps.password) {
+  if (!password) {
     errors.password = 'Please enter a password';
+  } else if (password.length < 8 || password.length > 128 ||
+      !/[A-Z]/.test(password) || !/[a-z]/.test(password) || !/[0-9]/.test(password)) {
+    errors.password = 'Use 8-128 characters with an uppercase letter, a lowercase letter, and a number';
   }
 
   return errors;

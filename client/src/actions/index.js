@@ -28,12 +28,18 @@ export function errorHandler(dispatch, error, type) {
   console.log('Error type: ', type);
   console.log(error);
 
-  let errorMessage = error.response ? error.response.data : error;
+  const response = error && error.response ? error.response : error;
+  const status = response && response.status;
+  const data = response && response.data;
+  let errorMessage = data && (data.error || data.message) ? (data.error || data.message) : data;
 
-   // NOT AUTHENTICATED ERROR
-  if (error.status === 401 || error.response.status === 401) {
+  if (status === 401) {
     errorMessage = 'You are not authorized to do this.';
     return dispatch(logoutUser(errorMessage));
+  }
+
+  if (!errorMessage) {
+    errorMessage = (error && error.message) || 'The request could not be completed. Please try again.';
   }
 
   dispatch({
