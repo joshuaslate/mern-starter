@@ -32,25 +32,37 @@ exports.login = function (req, res, next) {
 // Registration Route
 //= =======================================
 exports.register = function (req, res, next) {
-  // Check for registration errors
-  const email = req.body.email;
-  const firstName = req.body.firstName;
-  const lastName = req.body.lastName;
-  const password = req.body.password;
+  const body = req.body || {};
+  const email = typeof body.email === 'string' ? body.email.trim() : '';
+  const firstName = typeof body.firstName === 'string' ? body.firstName.trim() : '';
+  const lastName = typeof body.lastName === 'string' ? body.lastName.trim() : '';
+  const password = typeof body.password === 'string' ? body.password : '';
 
-  // Return error if no email provided
   if (!email) {
     return res.status(422).send({ error: 'You must enter an email address.' });
   }
 
-  // Return error if full name not provided
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return res.status(422).send({ error: 'Please enter a valid email address.' });
+  }
+
   if (!firstName || !lastName) {
     return res.status(422).send({ error: 'You must enter your full name.' });
   }
 
-  // Return error if no password provided
+  if (firstName.length > 50 || lastName.length > 50) {
+    return res.status(422).send({ error: 'First and last names must be 50 characters or fewer.' });
+  }
+
   if (!password) {
     return res.status(422).send({ error: 'You must enter a password.' });
+  }
+
+  if (password.length < 8 || password.length > 128 ||
+      !/[A-Z]/.test(password) || !/[a-z]/.test(password) || !/[0-9]/.test(password)) {
+    return res.status(422).send({
+      error: 'Password must be 8-128 characters and include an uppercase letter, a lowercase letter, and a number.'
+    });
   }
 
   User.findOne({ email }, (err, existingUser) => {
